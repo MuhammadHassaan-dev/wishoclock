@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Wish o'clock — wishoclock.com
 
-## Getting Started
+Be the first to wish them. Schedule personal video greetings for birthdays, anniversaries and work anniversaries; we deliver them on WhatsApp and email at **midnight in the recipient's time zone**.
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router, TypeScript, Tailwind v4) — marketing site, public greeting pages, REST API
+- **React Three Fiber + Framer Motion** — 3D hero and animations
+- **PostgreSQL + Drizzle ORM** — data
+- **Redis + BullMQ** — scheduling and delivery worker
+- **Better Auth** — email/password + Google sign-in
+- **S3-compatible storage + FFmpeg** — direct browser uploads, transcoding, thumbnails
+- **WhatsApp Business Cloud API + Resend** — delivery channels
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env            # set BETTER_AUTH_SECRET=$(openssl rand -base64 32)
+npm run infra:up                # Postgres, Redis, MinIO via Docker
+npm run storage:init            # create the media bucket
+npm run db:migrate              # apply SQL migrations
+npm run dev                     # http://localhost:3000
+npm run worker                  # in a second terminal
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script | Purpose |
+|---|---|
+| `dev` / `build` / `start` | Next.js app |
+| `worker` / `worker:start` | Background worker (delivery ticks, video processing, reminders) |
+| `test` | Unit tests (time-zone scheduling, phone normalisation) |
+| `e2e` | Browser test of the dashboard via your installed Chrome (`E2E_BASE_URL`) |
+| `typecheck` / `lint` | Static checks |
+| `db:generate` / `db:migrate` / `db:push` / `db:studio` | Drizzle migrations and studio |
+| `storage:init` | Create bucket + public-read policy |
+| `infra:up` / `infra:down` | Local Docker services |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Docs
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [docs/BACKEND.md](docs/BACKEND.md) — architecture, data model, delivery pipeline, API reference, WhatsApp setup, deployment.
